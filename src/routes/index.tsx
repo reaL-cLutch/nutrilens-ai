@@ -46,31 +46,31 @@ function Nav() {
 function Hero() {
   return (
     <section className="border-b-2 border-foreground">
-      <div className="container-ed py-16 md:py-28">
+      <div className="container-ed py-12 md:py-20">
         <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-12 md:col-span-2 flex md:flex-col items-center md:items-start gap-4">
+          <div className="col-span-12 md:col-span-2 flex md:flex-col items-center md:items-start gap-3">
             <span className="font-mono-label">№ 001</span>
-            <span className="hidden md:block w-px h-24 bg-foreground" />
+            <span className="hidden md:block w-px h-16 bg-foreground" />
             <span className="font-mono-label text-muted-foreground">Vol. I</span>
           </div>
           <div className="col-span-12 md:col-span-10">
-            <div className="flex items-center gap-4 mb-8">
-              <span className="w-12 h-12 border-2 border-foreground" />
+            <div className="flex items-center gap-3 mb-6">
+              <span className="w-8 h-8 border-2 border-foreground" />
               <hr className="rule-thick flex-1" />
             </div>
-            <h1 className="font-display font-medium leading-[0.85] tracking-tighter">
-              <span className="block text-6xl sm:text-7xl md:text-8xl lg:text-[10rem]">Eat.</span>
-              <span className="block text-7xl sm:text-8xl md:text-9xl lg:text-[12rem] italic font-light">Decoded.</span>
+            <h1 className="font-display font-medium leading-[0.9] tracking-tighter">
+              <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl">Eat.</span>
+              <span className="block text-6xl sm:text-7xl md:text-8xl lg:text-9xl italic font-light">Decoded.</span>
             </h1>
-            <div className="mt-12 grid md:grid-cols-2 gap-8 max-w-4xl">
-              <p className="text-xl md:text-2xl leading-snug font-light">
+            <div className="mt-8 grid md:grid-cols-2 gap-6 max-w-3xl">
+              <p className="text-base md:text-lg leading-relaxed font-light">
                 An <em>editorial</em> nutrition intelligence — built to translate the fine print on every package you buy into one honest verdict.
               </p>
-              <div className="flex flex-col gap-4 md:items-end justify-end">
-                <Link to="/login" className="inline-flex items-center gap-3 bg-foreground text-background px-8 py-4 font-mono-label border-2 border-foreground invert-hover w-fit">
+              <div className="flex flex-col gap-3 md:items-end justify-end">
+                <Link to="/login" className="inline-flex items-center gap-3 bg-foreground text-background px-6 py-3 font-mono-label border-2 border-foreground invert-hover w-fit">
                   Scan a label →
                 </Link>
-                <a href="#process" className="inline-flex items-center gap-3 px-8 py-4 font-mono-label border-2 border-foreground invert-hover w-fit">
+                <a href="#process" className="inline-flex items-center gap-3 px-6 py-3 font-mono-label border-2 border-foreground invert-hover w-fit">
                   Read the process
                 </a>
               </div>
