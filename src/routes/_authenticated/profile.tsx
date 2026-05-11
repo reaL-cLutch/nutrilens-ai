@@ -109,7 +109,7 @@ function Input({ label, value, onChange, type = "text" }: { label: string; value
   );
 }
 
-function Select({ label, value, onChange, options }: any) {
+function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: string[] }) {
   return (
     <label className="block">
       <div className="font-mono-label mb-3">{label}</div>
