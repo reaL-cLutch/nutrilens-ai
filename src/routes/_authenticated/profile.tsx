@@ -1,185 +1,151 @@
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
 });
 
-const CONDITIONS = ["Diabetes", "PCOS", "Thyroid", "Hypertension", "Fatty liver", "Heart disease", "Kidney disease", "Obesity", "Lactose intolerance", "Gluten sensitivity"];
-const COMMON_ALLERGIES = ["Peanuts", "Tree nuts", "Dairy", "Eggs", "Soy", "Wheat", "Fish", "Shellfish"];
+type Profile = {
+  full_name: string | null;
+  age: number | null;
+  sex: string | null;
+  height_cm: number | null;
+  weight_kg: number | null;
+  goal: string | null;
+  activity_level: string | null;
+  diet: string | null;
+  conditions: string[];
+  allergies: string[];
+};
 
-function Toggle({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-        active ? "border-primary/50 bg-primary/15 text-primary" : "border-border bg-surface/50 text-muted-foreground hover:text-foreground"
-      }`}>{children}</button>
-  );
-}
+const empty: Profile = { full_name: "", age: null, sex: "", height_cm: null, weight_kg: null, goal: "", activity_level: "", diet: "", conditions: [], allergies: [] };
 
 function ProfilePage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-
-  const [form, setForm] = useState({
-    full_name: "", age: "", sex: "", height_cm: "", weight_kg: "",
-    goal: "", activity_level: "", diet: "",
-    conditions: [] as string[], allergies: [] as string[],
-  });
+  const [p, setP] = useState<Profile>(empty);
+  const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle().then(({ data }) => {
-      if (data) {
-        setForm({
-          full_name: data.full_name ?? "",
-          age: data.age?.toString() ?? "",
-          sex: data.sex ?? "",
-          height_cm: data.height_cm?.toString() ?? "",
-          weight_kg: data.weight_kg?.toString() ?? "",
-          goal: data.goal ?? "",
-          activity_level: data.activity_level ?? "",
-          diet: data.diet ?? "",
-          conditions: data.conditions ?? [],
-          allergies: data.allergies ?? [],
-        });
-      }
-      setLoading(false);
+      if (data) setP({ ...empty, ...data, conditions: data.conditions ?? [], allergies: data.allergies ?? [] });
+      setLoaded(true);
     });
   }, [user]);
-
-  const toggle = (key: "conditions" | "allergies", val: string) => {
-    setForm((f) => ({
-      ...f,
-      [key]: f[key].includes(val) ? f[key].filter((x) => x !== val) : [...f[key], val],
-    }));
-  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    setSaving(true);
-    const { error } = await supabase.from("profiles").upsert({
-      id: user.id,
-      full_name: form.full_name || null,
-      age: form.age ? Number(form.age) : null,
-      sex: form.sex || null,
-      height_cm: form.height_cm ? Number(form.height_cm) : null,
-      weight_kg: form.weight_kg ? Number(form.weight_kg) : null,
-      goal: form.goal || null,
-      activity_level: form.activity_level || null,
-      diet: form.diet || null,
-      conditions: form.conditions,
-      allergies: form.allergies,
-    });
-    setSaving(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Profile saved");
-    navigate({ to: "/dashboard" });
+    setBusy(true);
+    const { error } = await supabase.from("profiles").upsert({ id: user.id, ...p });
+    setBusy(false);
+    if (error) toast.error(error.message);
+    else toast.success("Profile saved.");
   };
 
-  if (loading) return <div className="p-8 text-muted-foreground">Loading…</div>;
-
   return (
-    <div className="mx-auto max-w-3xl pb-24">
-      <header className="mb-6">
-        <h1 className="font-display text-3xl font-semibold">Health profile</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Used to personalize every analysis. Skip anything you'd rather not share.</p>
-      </header>
+    <div className="container-ed py-10 md:py-16 max-w-4xl">
+      <div className="font-mono-label mb-4">№ Profile · Vol. III</div>
+      <h1 className="font-display text-5xl md:text-7xl italic leading-none mb-4">Your<br />dossier.</h1>
+      <p className="text-lg text-muted-foreground max-w-xl mb-12">Used to personalize every verdict. Stored privately. Never sold.</p>
+      <hr className="rule-thick mb-12" />
 
-      <form onSubmit={save} className="space-y-6 rounded-2xl border border-border/60 bg-surface/40 p-6">
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Name"><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
-          <Field label="Age"><Input type="number" min={10} max={120} value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value })} /></Field>
-          <Field label="Sex">
-            <Select value={form.sex} onValueChange={(v) => setForm({ ...form, sex: v })}>
-              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="female">Female</SelectItem>
-                <SelectItem value="male">Male</SelectItem>
-                <SelectItem value="other">Other / prefer not to say</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Height (cm)"><Input type="number" value={form.height_cm} onChange={(e) => setForm({ ...form, height_cm: e.target.value })} /></Field>
-          <Field label="Weight (kg)"><Input type="number" value={form.weight_kg} onChange={(e) => setForm({ ...form, weight_kg: e.target.value })} /></Field>
-          <Field label="Activity level">
-            <Select value={form.activity_level} onValueChange={(v) => setForm({ ...form, activity_level: v })}>
-              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="sedentary">Sedentary</SelectItem>
-                <SelectItem value="light">Lightly active</SelectItem>
-                <SelectItem value="moderate">Moderately active</SelectItem>
-                <SelectItem value="very">Very active</SelectItem>
-                <SelectItem value="athlete">Athlete</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Goal">
-            <Select value={form.goal} onValueChange={(v) => setForm({ ...form, goal: v })}>
-              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="weight_loss">Weight loss</SelectItem>
-                <SelectItem value="muscle_gain">Muscle gain</SelectItem>
-                <SelectItem value="maintain">Maintain</SelectItem>
-                <SelectItem value="general_health">General health</SelectItem>
-                <SelectItem value="manage_condition">Manage a condition</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Diet">
-            <Select value={form.diet} onValueChange={(v) => setForm({ ...form, diet: v })}>
-              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="omnivore">Omnivore</SelectItem>
-                <SelectItem value="vegetarian">Vegetarian</SelectItem>
-                <SelectItem value="vegan">Vegan</SelectItem>
-                <SelectItem value="keto">Keto</SelectItem>
-                <SelectItem value="low_carb">Low carb</SelectItem>
-                <SelectItem value="mediterranean">Mediterranean</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-        </div>
+      {!loaded ? <p className="font-mono-label">Loading…</p> : (
+        <form onSubmit={save} className="space-y-12">
+          <Section title="Identity">
+            <Input label="Full name" value={p.full_name ?? ""} onChange={(v) => setP({ ...p, full_name: v })} />
+            <Input label="Age" type="number" value={p.age ?? ""} onChange={(v) => setP({ ...p, age: v ? Number(v) : null })} />
+            <Select label="Sex" value={p.sex ?? ""} onChange={(v) => setP({ ...p, sex: v })} options={["", "female", "male", "other"]} />
+          </Section>
 
-        <div>
-          <Label className="mb-3 block">Health conditions</Label>
-          <div className="flex flex-wrap gap-2">
-            {CONDITIONS.map((c) => <Toggle key={c} active={form.conditions.includes(c)} onClick={() => toggle("conditions", c)}>{c}</Toggle>)}
-          </div>
-        </div>
+          <Section title="Body">
+            <Input label="Height (cm)" type="number" value={p.height_cm ?? ""} onChange={(v) => setP({ ...p, height_cm: v ? Number(v) : null })} />
+            <Input label="Weight (kg)" type="number" value={p.weight_kg ?? ""} onChange={(v) => setP({ ...p, weight_kg: v ? Number(v) : null })} />
+          </Section>
 
-        <div>
-          <Label className="mb-3 block">Allergies</Label>
-          <div className="flex flex-wrap gap-2">
-            {COMMON_ALLERGIES.map((c) => <Toggle key={c} active={form.allergies.includes(c)} onClick={() => toggle("allergies", c)}>{c}</Toggle>)}
-          </div>
-        </div>
+          <Section title="Intent">
+            <Select label="Goal" value={p.goal ?? ""} onChange={(v) => setP({ ...p, goal: v })} options={["", "weight_loss", "muscle_gain", "maintenance", "longevity", "energy"]} />
+            <Select label="Activity level" value={p.activity_level ?? ""} onChange={(v) => setP({ ...p, activity_level: v })} options={["", "sedentary", "light", "moderate", "active", "athlete"]} />
+            <Select label="Diet" value={p.diet ?? ""} onChange={(v) => setP({ ...p, diet: v })} options={["", "omnivore", "vegetarian", "vegan", "pescatarian", "keto", "paleo", "mediterranean"]} />
+          </Section>
 
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="submit" disabled={saving} className="bg-primary text-primary-foreground hover:bg-primary/90">
-            {saving ? "Saving…" : "Save profile"}
-          </Button>
-        </div>
-      </form>
+          <Section title="Health">
+            <TagInput label="Medical conditions" tags={p.conditions} setTags={(t) => setP({ ...p, conditions: t })} placeholder="diabetes, hypertension, …" />
+            <TagInput label="Allergies & intolerances" tags={p.allergies} setTags={(t) => setP({ ...p, allergies: t })} placeholder="peanuts, gluten, …" />
+          </Section>
+
+          <button disabled={busy} className="bg-foreground text-background px-10 py-4 font-mono-label border-2 border-foreground invert-hover disabled:opacity-50">
+            {busy ? "Saving…" : "Save dossier →"}
+          </button>
+        </form>
+      )}
     </div>
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-2">
-      <Label>{label}</Label>
-      {children}
-    </div>
+    <section>
+      <div className="flex items-center gap-4 mb-8">
+        <h2 className="font-display text-2xl italic">{title}</h2>
+        <hr className="flex-1 rule-thick" />
+      </div>
+      <div className="grid md:grid-cols-2 gap-x-10 gap-y-6">{children}</div>
+    </section>
+  );
+}
+
+function Input({ label, value, onChange, type = "text" }: any) {
+  return (
+    <label className="block">
+      <div className="font-mono-label mb-3">{label}</div>
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)}
+        className="w-full bg-transparent border-0 border-b-2 border-foreground py-3 text-lg outline-none focus:border-b-4" />
+    </label>
+  );
+}
+
+function Select({ label, value, onChange, options }: any) {
+  return (
+    <label className="block">
+      <div className="font-mono-label mb-3">{label}</div>
+      <select value={value} onChange={(e) => onChange(e.target.value)}
+        className="w-full bg-transparent border-0 border-b-2 border-foreground py-3 text-lg outline-none focus:border-b-4">
+        {options.map((o: string) => <option key={o} value={o}>{o || "—"}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function TagInput({ label, tags, setTags, placeholder }: { label: string; tags: string[]; setTags: (t: string[]) => void; placeholder?: string }) {
+  const [v, setV] = useState("");
+  const add = () => {
+    const t = v.trim();
+    if (t && !tags.includes(t)) setTags([...tags, t]);
+    setV("");
+  };
+  return (
+    <label className="block md:col-span-2">
+      <div className="font-mono-label mb-3">{label}</div>
+      <div className="flex gap-2 mb-3">
+        <input value={v} onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
+          placeholder={placeholder}
+          className="flex-1 bg-transparent border-0 border-b-2 border-foreground py-3 text-lg outline-none focus:border-b-4" />
+        <button type="button" onClick={add} className="px-6 font-mono-label border-2 border-foreground invert-hover">Add</button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {tags.map((t) => (
+          <button key={t} type="button" onClick={() => setTags(tags.filter((x) => x !== t))}
+            className="font-mono-label px-3 py-1 border-2 border-foreground invert-hover">
+            {t} ×
+          </button>
+        ))}
+      </div>
+    </label>
   );
 }
