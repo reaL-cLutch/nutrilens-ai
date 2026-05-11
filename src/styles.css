@@ -105,6 +105,31 @@
   .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
     box-shadow: none !important;
   }
+
+  /* Editorial monochrome cursor — sharp black crosshair on white */
+  html, body {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='11' y='2' width='2' height='20' fill='black'/><rect x='2' y='11' width='20' height='2' fill='black'/><rect x='10' y='10' width='4' height='4' fill='white' stroke='black' stroke-width='1'/></svg>") 12 12, crosshair;
+  }
+
+  /* Pointer cursor — solid black square for clickable elements */
+  a, button, [role="button"], label, summary, select,
+  input[type="submit"], input[type="button"], input[type="reset"], input[type="checkbox"], input[type="radio"] {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><rect x='2' y='2' width='12' height='12' fill='black' stroke='white' stroke-width='1.5'/></svg>") 4 4, pointer;
+  }
+
+  /* Text cursor — thick black I-beam for inputs and editable text */
+  input[type="text"], input[type="email"], input[type="password"], input[type="search"],
+  input[type="number"], input[type="tel"], input[type="url"], textarea, [contenteditable="true"] {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'><rect x='7' y='2' width='2' height='20' fill='black'/><rect x='3' y='1' width='10' height='2' fill='black'/><rect x='3' y='21' width='10' height='2' fill='black'/></svg>") 8 12, text;
+  }
+
+  /* On inverted (black) surfaces, swap to a white cursor */
+  .bg-foreground, .bg-foreground * {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='11' y='2' width='2' height='20' fill='white'/><rect x='2' y='11' width='20' height='2' fill='white'/><rect x='10' y='10' width='4' height='4' fill='black' stroke='white' stroke-width='1'/></svg>") 12 12, crosshair;
+  }
+  .bg-foreground a, .bg-foreground button, .bg-foreground [role="button"] {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><rect x='2' y='2' width='12' height='12' fill='white' stroke='black' stroke-width='1.5'/></svg>") 4 4, pointer;
+  }
 }
 
 @layer utilities {
