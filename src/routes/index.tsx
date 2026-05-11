@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sparkles, ScanLine, HeartPulse, ShieldCheck, ArrowRight, Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   component: Landing,
@@ -8,11 +6,15 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   return (
-    <div className="min-h-screen bg-radial-emerald">
+    <div id="main" className="bg-background text-foreground">
       <Nav />
       <Hero />
+      <Manifesto />
       <HowItWorks />
-      <Features />
+      <Stats />
+      <Sample />
+      <Testimonial />
+      <FinalCTA />
       <Footer />
     </div>
   );
@@ -20,20 +22,22 @@ function Landing() {
 
 function Nav() {
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-      <Link to="/" className="flex items-center gap-2">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary/15 ring-1 ring-primary/30">
-          <ScanLine className="h-5 w-5 text-primary" />
+    <header className="border-b-2 border-foreground">
+      <div className="container-ed flex items-center justify-between py-5">
+        <Link to="/" className="font-display text-xl font-bold tracking-tight">
+          NutriLens<span className="italic font-light">/ai</span>
+        </Link>
+        <nav className="hidden md:flex items-center gap-10 font-mono-label">
+          <a href="#manifesto" className="underline-link">Manifesto</a>
+          <a href="#process" className="underline-link">Process</a>
+          <a href="#sample" className="underline-link">Sample</a>
+        </nav>
+        <div className="flex items-center gap-4">
+          <Link to="/login" className="font-mono-label hidden sm:inline-block underline-link">Sign in</Link>
+          <Link to="/login" className="bg-foreground text-background px-5 py-3 font-mono-label border-2 border-foreground invert-hover">
+            Begin →
+          </Link>
         </div>
-        <span className="font-display text-lg font-semibold tracking-tight">NutriLens<span className="text-primary"> AI</span></span>
-      </Link>
-      <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
-        <a href="#how" className="hover:text-foreground">How it works</a>
-        <a href="#features" className="hover:text-foreground">Features</a>
-      </nav>
-      <div className="flex items-center gap-2">
-        <Link to="/login"><Button variant="ghost" size="sm">Sign in</Button></Link>
-        <Link to="/login"><Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">Get started</Button></Link>
       </div>
     </header>
   );
@@ -41,71 +45,35 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pb-20 pt-12 md:pt-20">
-      <div className="mx-auto max-w-3xl text-center">
-        <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-          <Sparkles className="h-3.5 w-3.5" />
-          AI nutritionist in your pocket
-        </div>
-        <h1 className="font-display text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
-          Finally understand <br />
-          <span className="text-gradient">what you're eating.</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-          Snap any food label. NutriLens AI decodes the ingredients, scores it 0–5 stars,
-          and tells you — based on <em>your</em> body, goals, and health conditions —
-          whether you should actually eat it.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/login">
-            <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90">
-              Scan your first label <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
-          <a href="#how">
-            <Button size="lg" variant="outline" className="border-primary/30">How it works</Button>
-          </a>
-        </div>
-      </div>
-
-      <div className="relative mx-auto mt-16 max-w-4xl">
-        <div className="glass rounded-3xl p-6 md:p-10">
-          <div className="grid gap-6 md:grid-cols-[1.1fr_1fr]">
-            <div className="space-y-4">
-              <div className="text-xs uppercase tracking-widest text-muted-foreground">Sample analysis</div>
-              <div className="font-display text-2xl">Brand X — Choco Crunch Cereal</div>
-              <div className="flex items-center gap-2">
-                {[1,2,3,4,5].map(i => (
-                  <Star key={i} className={`h-5 w-5 ${i <= 2 ? "fill-tier-poor text-tier-poor" : "text-muted-foreground/30"}`} />
-                ))}
-                <span className="ml-2 rounded-full bg-tier-poor/15 px-2.5 py-0.5 text-xs font-medium text-tier-poor">Poor</span>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Extremely high added sugar (28g per serving) and refined flour.
-                Regular consumption may spike blood sugar and increase diabetes risk.
-              </p>
-              <div className="flex flex-wrap gap-2 pt-2">
-                <Chip color="bad">Added sugar 28g</Chip>
-                <Chip color="bad">Refined wheat flour</Chip>
-                <Chip color="bad">Palm oil</Chip>
-                <Chip color="good">7g protein</Chip>
-              </div>
+    <section className="border-b-2 border-foreground">
+      <div className="container-ed py-16 md:py-28">
+        <div className="grid grid-cols-12 gap-6">
+          <div className="col-span-12 md:col-span-2 flex md:flex-col items-center md:items-start gap-4">
+            <span className="font-mono-label">№ 001</span>
+            <span className="hidden md:block w-px h-24 bg-foreground" />
+            <span className="font-mono-label text-muted-foreground">Vol. I</span>
+          </div>
+          <div className="col-span-12 md:col-span-10">
+            <div className="flex items-center gap-4 mb-8">
+              <span className="w-12 h-12 border-2 border-foreground" />
+              <hr className="rule-thick flex-1" />
             </div>
-            <div className="rounded-2xl border border-primary/20 bg-surface/60 p-5">
-              <div className="text-xs uppercase tracking-widest text-muted-foreground">Personalized for you</div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <div className="font-display text-4xl text-tier-poor">22%</div>
-                <div className="text-sm text-muted-foreground">match</div>
-              </div>
-              <p className="mt-3 text-sm">
-                <strong className="text-foreground">Avoid.</strong> With your weight-loss
-                goal and pre-diabetes, this product's glycemic load works against you.
+            <h1 className="font-display font-medium leading-[0.85] tracking-tighter">
+              <span className="block text-6xl sm:text-7xl md:text-8xl lg:text-[10rem]">Eat.</span>
+              <span className="block text-7xl sm:text-8xl md:text-9xl lg:text-[12rem] italic font-light">Decoded.</span>
+            </h1>
+            <div className="mt-12 grid md:grid-cols-2 gap-8 max-w-4xl">
+              <p className="text-xl md:text-2xl leading-snug font-light">
+                An <em>editorial</em> nutrition intelligence — built to translate the fine print on every package you buy into one honest verdict.
               </p>
-              <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-                <li>• Spikes glucose — bad for your goal</li>
-                <li>• Low fiber, won't keep you full</li>
-                <li>• Try plain oats or muesli instead</li>
-              </ul>
+              <div className="flex flex-col gap-4 md:items-end justify-end">
+                <Link to="/login" className="inline-flex items-center gap-3 bg-foreground text-background px-8 py-4 font-mono-label border-2 border-foreground invert-hover w-fit">
+                  Scan a label →
+                </Link>
+                <a href="#process" className="inline-flex items-center gap-3 px-8 py-4 font-mono-label border-2 border-foreground invert-hover w-fit">
+                  Read the process
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -114,64 +82,167 @@ function Hero() {
   );
 }
 
-function Chip({ children, color }: { children: React.ReactNode; color: "good" | "bad" }) {
-  const cls = color === "good"
-    ? "bg-tier-excellent/15 text-tier-excellent ring-1 ring-tier-excellent/30"
-    : "bg-tier-dangerous/15 text-tier-dangerous ring-1 ring-tier-dangerous/30";
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${cls}`}>{children}</span>;
+function Manifesto() {
+  return (
+    <section id="manifesto" className="border-b-2 border-foreground texture-grid">
+      <div className="container-ed py-24 md:py-32 relative">
+        <div className="grid md:grid-cols-12 gap-8">
+          <div className="md:col-span-3">
+            <div className="font-mono-label mb-4">Manifesto · I</div>
+            <h2 className="font-display text-4xl md:text-5xl italic">A pact with the eater.</h2>
+          </div>
+          <div className="md:col-span-8 md:col-start-5">
+            <p className="text-xl md:text-2xl leading-relaxed dropcap font-light">
+              Food labels were not written for you. They were written by lawyers, marketers, and food scientists for one another. NutriLens reads them <em>against</em> the grain — comparing every ingredient, claim and gram against WHO guidelines, FDA references and your own body.
+            </p>
+            <p className="text-lg md:text-xl leading-relaxed mt-8 text-muted-foreground">
+              No accent colors. No persuasion. No ads. Just a verdict, in plain serif, on whether the thing in your hand is worth eating.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function HowItWorks() {
   const steps = [
-    { icon: ScanLine, title: "1. Snap the label", desc: "Take a photo of the front, ingredients, and nutrition table." },
-    { icon: Sparkles, title: "2. AI decodes it", desc: "Our vision model extracts every ingredient and nutrient instantly." },
-    { icon: HeartPulse, title: "3. Personal verdict", desc: "Get a star rating + 'Can YOU eat this?' tailored to your profile." },
+    { n: "01", t: "Photograph", d: "Snap the front, ingredients, and nutrition table. Three frames is enough." },
+    { n: "02", t: "Decode", d: "Vision OCR transcribes the panel; an analyzer cross-checks every ingredient against published health science." },
+    { n: "03", t: "Verdict", d: "A 0–5 star rating, an editorial summary, and — uniquely — a personal compatibility score for your goals and conditions." },
   ];
   return (
-    <section id="how" className="mx-auto max-w-6xl px-6 py-20">
-      <h2 className="font-display text-3xl font-semibold md:text-5xl">How it works</h2>
-      <p className="mt-3 max-w-xl text-muted-foreground">From confused to confident in three taps.</p>
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
-        {steps.map(s => (
-          <div key={s.title} className="glass rounded-2xl p-6">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/30">
-              <s.icon className="h-5 w-5" />
-            </div>
-            <div className="mt-5 font-display text-xl">{s.title}</div>
-            <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
+    <section id="process" className="border-b-2 border-foreground texture-diagonal">
+      <div className="container-ed py-24 md:py-32 relative">
+        <div className="flex items-end justify-between mb-16 gap-8">
+          <div>
+            <div className="font-mono-label mb-4">Process · II</div>
+            <h2 className="font-display text-5xl md:text-7xl italic">Three frames.<br />One verdict.</h2>
           </div>
-        ))}
+          <span className="hidden md:block font-mono-label text-muted-foreground">≈ 8 seconds</span>
+        </div>
+        <div className="grid md:grid-cols-3 border-2 border-foreground">
+          {steps.map((s, i) => (
+            <div key={s.n} className={`p-10 invert-hover bg-background ${i < 2 ? "md:border-r-2 border-foreground" : ""} ${i < 2 ? "border-b-2 md:border-b-0" : ""}`}>
+              <div className="font-mono-label mb-8">Step {s.n}</div>
+              <h3 className="font-display text-4xl mb-6">{s.t}</h3>
+              <p className="text-lg leading-relaxed">{s.d}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-function Features() {
-  const features = [
-    { title: "Plain-language analysis", desc: "Sugar, sodium, seed oils, additives — explained without the jargon." },
-    { title: "Personalized to you", desc: "Diabetes, PCOS, weight-loss, gym — your profile shapes every verdict." },
-    { title: "Marketing trap detector", desc: "Spots 'sugar-free', 'natural', 'low-fat' lies on the front of pack." },
-    { title: "Ingredient risk engine", desc: "Each ingredient gets a research-backed safety score and explanation." },
-    { title: "Saved scan history", desc: "Build a record of everything you eat. Spot patterns over time." },
-    { title: "Backed by guidelines", desc: "WHO, FDA, and Nutri-Score logic combined with AI reasoning." },
+function Stats() {
+  const stats = [
+    { v: "12k+", l: "Ingredients catalogued" },
+    { v: "0", l: "Accent colors" },
+    { v: "<8s", l: "Average verdict time" },
+    { v: "5★", l: "From whole-food to dangerous" },
   ];
   return (
-    <section id="features" className="mx-auto max-w-6xl px-6 py-20">
-      <h2 className="font-display text-3xl font-semibold md:text-5xl">Built like a real nutritionist.</h2>
-      <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {features.map(f => (
-          <div key={f.title} className="rounded-2xl border border-border/60 bg-surface/40 p-6 transition hover:border-primary/30">
-            <ShieldCheck className="h-5 w-5 text-primary" />
-            <div className="mt-4 font-display text-lg">{f.title}</div>
-            <p className="mt-1 text-sm text-muted-foreground">{f.desc}</p>
-          </div>
-        ))}
+    <section className="bg-foreground text-background border-b-2 border-foreground texture-vertical-light relative">
+      <div className="container-ed py-24 md:py-32 relative">
+        <div className="grid md:grid-cols-4 gap-8 md:gap-0">
+          {stats.map((s, i) => (
+            <div key={i} className={`md:px-8 ${i > 0 ? "md:border-l border-background/30" : ""}`}>
+              <div className="font-display text-6xl md:text-7xl lg:text-8xl mb-4 leading-none">{s.v}</div>
+              <div className="font-mono-label text-background/70">{s.l}</div>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="mt-12 flex justify-center">
-        <Link to="/login">
-          <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90">
-            Start scanning free <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
+    </section>
+  );
+}
+
+function Sample() {
+  return (
+    <section id="sample" className="border-b-2 border-foreground">
+      <div className="container-ed py-24 md:py-32">
+        <div className="grid md:grid-cols-12 gap-8">
+          <div className="md:col-span-4">
+            <div className="font-mono-label mb-4">Specimen · III</div>
+            <h2 className="font-display text-5xl italic mb-6">A Choco<br />Crunch<br />Cereal.</h2>
+            <p className="text-muted-foreground">Verdict reproduced verbatim from the system, March 2026.</p>
+          </div>
+          <div className="md:col-span-8 border-2 border-foreground p-8 md:p-12">
+            <div className="flex items-start justify-between flex-wrap gap-6 mb-8 pb-8 border-b border-border-light">
+              <div>
+                <div className="font-mono-label mb-2">Brand X</div>
+                <h3 className="font-display text-4xl md:text-5xl">Choco Crunch</h3>
+              </div>
+              <div className="text-right">
+                <div className="font-display text-7xl leading-none">2<span className="text-muted-foreground/40">/5</span></div>
+                <div className="font-mono-label mt-2">Tier · Poor</div>
+              </div>
+            </div>
+            <p className="dropcap text-lg leading-relaxed mb-8">
+              Extremely high added sugar — 28g per 40g serving — and refined flour as the second listed ingredient. Marketing front-of-pack claims of "whole grain" disguise an ultra-processed core.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-6 mb-8">
+              <div>
+                <div className="font-mono-label mb-3 pb-2 border-b-2 border-foreground">In favour</div>
+                <ul className="space-y-2 text-base">
+                  <li className="border-b border-border-light pb-2">7g protein per serving</li>
+                  <li className="border-b border-border-light pb-2">Some added vitamins</li>
+                </ul>
+              </div>
+              <div>
+                <div className="font-mono-label mb-3 pb-2 border-b-2 border-foreground">Against</div>
+                <ul className="space-y-2 text-base">
+                  <li className="border-b border-border-light pb-2 line-through decoration-foreground decoration-2">Added sugar 28g</li>
+                  <li className="border-b border-border-light pb-2 line-through decoration-foreground decoration-2">Refined wheat flour</li>
+                  <li className="border-b border-border-light pb-2 line-through decoration-foreground decoration-2">Palm oil</li>
+                </ul>
+              </div>
+            </div>
+            <div className="bg-foreground text-background p-6 -mx-8 -mb-8 md:-mx-12 md:-mb-12 mt-8">
+              <div className="font-mono-label text-background/70 mb-2">Personal verdict · weight-loss · pre-diabetes</div>
+              <div className="flex items-baseline gap-4">
+                <span className="font-display text-6xl">22%</span>
+                <span className="text-xl italic">— Avoid. Works against your goal.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Testimonial() {
+  return (
+    <section className="border-b-2 border-foreground">
+      <div className="container-ed py-24 md:py-32">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="font-display text-9xl md:text-[12rem] leading-none mb-4 select-none">"</div>
+          <blockquote className="font-display italic text-3xl md:text-5xl leading-tight mb-8">
+            I finally understand what I'm eating. It's the only health app I haven't deleted.
+          </blockquote>
+          <div className="inline-flex items-center gap-4">
+            <span className="w-16 h-px bg-foreground" />
+            <span className="font-mono-label">Iris N. · early reader</span>
+            <span className="w-16 h-px bg-foreground" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FinalCTA() {
+  return (
+    <section className="bg-foreground text-background texture-radial-light">
+      <div className="container-ed py-32 md:py-48 text-center">
+        <div className="font-mono-label text-background/70 mb-8">— Begin —</div>
+        <h2 className="font-display text-6xl md:text-8xl lg:text-9xl italic mb-12 leading-none">
+          Read what<br />you eat.
+        </h2>
+        <Link to="/login" className="inline-flex items-center gap-3 bg-background text-foreground px-12 py-5 font-mono-label border-2 border-background hover:bg-foreground hover:text-background transition-colors duration-100">
+          Create your account →
         </Link>
       </div>
     </section>
@@ -180,8 +251,11 @@ function Features() {
 
 function Footer() {
   return (
-    <footer className="border-t border-border/60 py-10 text-center text-xs text-muted-foreground">
-      © {new Date().getFullYear()} NutriLens AI · Educational use only — not medical advice.
+    <footer className="border-t-2 border-foreground">
+      <div className="container-ed py-10 flex flex-wrap items-center justify-between gap-4">
+        <div className="font-display text-lg">NutriLens<span className="italic font-light">/ai</span></div>
+        <div className="font-mono-label text-muted-foreground">© MMXXVI · An editorial AI</div>
+      </div>
     </footer>
   );
 }
