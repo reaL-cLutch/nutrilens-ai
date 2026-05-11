@@ -1,111 +1,122 @@
-# NutriLens AI — MVP Plan
 
-A dark, emerald, premium health-tech web app that turns a packaged food label into a clear health rating and personalized "can I eat this?" verdict.
+# NutriLens AI — Restart with Minimalist Monochrome
 
-## Scope (v1)
+Rebuild NutriLens AI from a clean slate, applying the **Minimalist Monochrome** design system (pure B/W, serif display, sharp corners, line-based, editorial). Keep the v1 MVP scope: **label scan → AI rating → personalized analysis**.
 
-In:
-- Email + Google auth
-- Health profile (age, sex, height, weight, goal, activity, conditions, allergies, diet)
-- Upload food label image(s) → AI vision extracts ingredients + nutrition
-- AI Rating Engine: 0–5 stars + tier (Excellent → Dangerous)
-- Plain-language analysis: good things, bad things, hidden concerns, marketing traps
-- Personalized verdict tailored to the user's profile (compatibility %)
-- Saved scans history + scan detail page
+## 1. Reset & cleanup
 
-Out (deferred to later iterations):
-- Barcode camera scan, voice search, Open Food Facts product search
-- AI chatbot coach, alternatives, grocery assistant, trends dashboard, comparison
-- PWA, regional brand intelligence
+Remove the previous emerald/dark-themed implementation:
+- Delete `src/routes/_authenticated.tsx`, `src/routes/_authenticated/*`, `src/routes/login.tsx`, `src/components/scan-card.tsx`, `src/hooks/use-auth.ts`, `src/lib/scan.functions.ts`, `src/integrations/supabase/client.server.ts`
+- Reset `src/routes/index.tsx` and `src/routes/__root.tsx` to clean shells
+- Keep DB migrations, `supabase/config.toml`, `src/integrations/supabase/{client,types,auth-middleware}.ts`, and `src/integrations/lovable/index.ts` (still valid)
 
-## User Flow
+## 2. Design system in `src/styles.css`
 
-1. Land on marketing page → Sign up
-2. Onboarding: build health profile (skippable, editable later)
-3. Dashboard: "New scan" CTA + recent scans
-4. New scan: upload 1–3 label photos (front, ingredients, nutrition) → loading animation
-5. Result page: star rating, tier badge, plain-language summary, ingredient highlights (red/green), personalized "Can YOU eat this?" card
-6. Save → appears in history
-
-## Architecture
-
-Stack (already in template):
-- TanStack Start + React + Tailwind v4 + shadcn/ui
-- Lovable Cloud (Supabase) — Postgres, Auth, Storage
-- Lovable AI Gateway — `google/gemini-2.5-pro` for vision + reasoning (multimodal, strong at structured output)
-
-### Data model
+Replace dark emerald tokens with strict monochrome:
 
 ```text
-profiles (1:1 auth.users)
-  id, full_name, age, sex, height_cm, weight_kg,
-  goal, activity_level, diet, conditions[], allergies[]
-
-scans
-  id, user_id, created_at,
-  product_name, brand,
-  image_paths[], 
-  parsed_nutrition jsonb,    -- per 100g + per serving
-  parsed_ingredients jsonb,  -- ordered list w/ flags
-  rating_stars numeric,      -- 0..5
-  rating_tier text,          -- excellent|good|moderate|poor|dangerous
-  general_analysis jsonb,    -- {good[], bad[], hidden[], traps[], summary}
-  personalized jsonb         -- {compatibility_pct, verdict, reasons[]}
-
-storage bucket: scan-images (private, RLS by user_id)
+--background: #FFFFFF
+--foreground: #000000
+--muted: #F5F5F5
+--muted-foreground: #525252
+--border: #000000
+--border-light: #E5E5E5
+--accent: #000000
+--accent-foreground: #FFFFFF
+--radius: 0  (everywhere, no exceptions)
 ```
 
-RLS: every table user-scoped via `auth.uid() = user_id`. `has_role` pattern not needed in v1 (no admin).
+Fonts via Google Fonts in `__root.tsx` head:
+- **Display**: Playfair Display (headlines, hero)
+- **Body**: Source Serif 4 (paragraphs, UI text)
+- **Mono**: JetBrains Mono (labels, dates, nutrition numbers, kbd-like tags)
 
-### Server functions (TanStack `createServerFn`)
+Add utilities:
+- `.texture-lines` (horizontal hairline pattern, opacity 0.015)
+- `.texture-grid` (40px grid for editorial sections)
+- `.texture-diagonal` (process/timeline)
+- `.texture-noise` (SVG fractal, paper feel)
+- `.texture-vertical-light` (white vertical lines on black sections)
+- `.rule-thick` (4px black hr), `.rule-ultra` (8px)
+- Drop-cap `.dropcap` for boxed first letter
+- `.invert-hover` for color-flip transitions (100ms)
 
-- `analyzeScan({ imagePaths })` — auth-protected
-  1. Signed-URL fetch the uploaded images
-  2. Call Lovable AI vision with a structured tool-call schema → returns `{product, nutrition, ingredients}`
-  3. Call Lovable AI reasoning with that JSON + the user's profile → returns `{rating, tiers, analysis, personalized}` via tool calling
-  4. Insert into `scans`, return id
-- `getScan(id)` / `listScans()` / `upsertProfile(...)`
+Override shadcn Button & Input variants — uppercase tracking-widest sm buttons, 2px black borders, no shadows, no radius, instant inversions.
 
-All AI calls go through `https://ai.gateway.lovable.dev/v1/chat/completions` from the server, never the client. Errors 402/429 surfaced as toasts.
-
-### Pages / routes
+## 3. Routes & file structure
 
 ```text
-/                       Landing (hero, how it works, CTA)
-/login, /signup
-/_authenticated/dashboard
-/_authenticated/profile
-/_authenticated/scan/new
-/_authenticated/scan/$id
-/_authenticated/history
+src/routes/
+  __root.tsx                       # B/W shell, fonts, skip-link, global texture
+  index.tsx                        # Marketing landing
+  about.tsx                        # Editorial about / philosophy
+  how-it-works.tsx                 # Process (diagonal texture)
+  login.tsx                        # Auth (email + Google)
+  _authenticated.tsx               # Auth gate + monochrome sidebar
+  _authenticated/
+    dashboard.tsx                  # Stats (inverted black) + recent scans
+    scan.new.tsx                   # Upload 1–3 images, instant analyze
+    scan.$id.tsx                   # Editorial result page
+    history.tsx                    # List of past scans
+    profile.tsx                    # Health profile form
+src/lib/
+  scan.functions.ts                # createServerFn + requireSupabaseAuth
+src/components/
+  ui/...                           # restyled shadcn primitives
+  rule.tsx                         # <Rule weight="thick|ultra" />
+  stat-block.tsx                   # inverted stat tiles
+  scan-card.tsx                    # editorial bordered card
+  star-rating.tsx                  # filled vs outline serif numerals
+  ingredient-row.tsx               # row with hairline divider + flag glyph
+  texture.tsx                      # decorative texture wrappers
 ```
 
-Auth gating via `_authenticated` layout (`beforeLoad` redirects to /login).
+## 4. Page designs
 
-## Design
+**Landing (`/`)** — hero with one word at 9xl Playfair italic ("Eat. Decoded."), thick rule + bordered square accent, lead paragraph in Source Serif 4. Sections divided by 4px black rules: Features (3-col cards that invert on hover), How It Works (numbered serif H2s, diagonal texture), Stats (full-width inverted black with vertical-line texture), Testimonials/Editorial pull quote (oversized italic with giant `"` mark), Final CTA (radial-light texture on black).
 
-- Dark base (`oklch` near-black), emerald primary, subtle glass cards, generous spacing
-- Typography: display = "Space Grotesk", body = "Inter"
-- Tier color system: emerald (excellent/good) → amber (moderate) → orange (poor) → red (dangerous)
-- Framer Motion for scan-loading and result-reveal; ingredient chips animate in red/green
-- All colors as semantic tokens in `src/styles.css` — no hardcoded colors in components
+**Auth (`/login`)** — split layout: left = oversized serif welcome word, right = stacked inputs with bottom-only borders, primary black button "Continue →", ghost Google button.
 
-## AI Prompting
+**Dashboard** — top: 3 inverted stat blocks (scans, avg rating, weekly streak) with mono numerals. Below: editorial recent scans list with hairline dividers, full date in JetBrains Mono.
 
-Two-step pipeline keeps each call focused:
-1. **Extractor** (vision, JSON schema tool): pulls product name, brand, full nutrition table, ordered ingredient list. If image quality too low → returns `needs_retake: true` with reason.
-2. **Analyzer** (text, JSON schema tool): given extracted data + user profile, returns rating, tier, plain-language sections, ingredient flags, personalized verdict + compatibility %. Reference WHO/FDA/Nutri-Score logic in the system prompt.
+**New scan** — 3 large square upload tiles (front / ingredients / nutrition table), thick black borders, drag-and-drop, mono labels. Single primary "ANALYZE →" button.
 
-## Build order
+**Result page** — editorial article layout:
+- Header: brand mono caps, product in Playfair 7xl
+- Boxed drop cap intro paragraph
+- Star rating + tier label (mono caps)
+- Two-column: Nutrition table (mono, hairline rows) | Ingredients with red strikethrough flags (still monochrome, using bold + line-through, no color)
+- Personalized verdict in inverted black card
+- Pull quote with overall summary
 
-1. Enable Lovable Cloud, create schema + storage bucket + RLS
-2. Auth (email + Google) + `_authenticated` layout
-3. Design tokens + landing page
-4. Profile page + onboarding
-5. Scan upload UI + storage
-6. `analyzeScan` server fn (extractor + analyzer)
-7. Scan result page + history + dashboard
-8. Polish: motion, empty states, error toasts, mobile pass
+**Profile** — editorial form: section headings as serif H3 with thick rules above; inputs with bottom-borders only.
 
-After v1 ships we can layer barcode scanning, Open Food Facts search, and the AI coach.
+## 5. Backend (unchanged from prior plan)
 
+- Tables `profiles` + `scans` already migrated; reuse them.
+- Storage bucket `scan-images` with per-user RLS.
+- `analyzeScan` server fn: signed URLs → Lovable AI Gateway `google/gemini-2.5-pro` two-step (Extractor JSON → Analyzer JSON with rating, tier, general_analysis, personalized verdict). Uses `requireSupabaseAuth` middleware.
+- Forward Supabase bearer token via a TanStack Start request middleware so `useServerFn` calls authenticate correctly (the missing piece from last attempt).
+
+## 6. Build order
+
+1. Reset files + tokens + fonts + global textures
+2. Restyled shadcn primitives (Button, Input, Card, Textarea, Label, Tabs)
+3. Landing page (proves the language)
+4. Login + auth wiring + auth header forwarding middleware
+5. `_authenticated` layout (monochrome sidebar)
+6. Profile page
+7. Scan upload + `analyzeScan` server fn
+8. Result page (editorial)
+9. Dashboard + History
+10. Polish: focus rings, skip-link, mobile scaling of oversized type
+
+## Technical notes
+
+- Set `--radius: 0` and override every shadcn `rounded-*` to `rounded-none`.
+- All transitions ≤100ms; no shadow utilities anywhere.
+- Mobile: scale 9xl→5xl, keep thick rules, stack columns, preserve drama.
+- Accessibility: `focus-visible:outline outline-3 outline-offset-3 outline-black`; bottom-border thicken on inputs.
+- Ingredient "flags" stay monochrome via weight + line-through + small bordered tag (no red).
+
+After approval I'll execute steps 1–10 and verify the scan flow end-to-end.
