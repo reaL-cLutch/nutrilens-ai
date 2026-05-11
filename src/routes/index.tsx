@@ -248,10 +248,12 @@ function FinalCTA() {
     </section>
   );
 }
+
+function Footer() {
   return (
     <footer className="border-t-2 border-foreground">
-      <div className="container-ed py-10 flex flex-wrap items-center justify-between gap-4">
-        <div className="font-display text-lg">NutriLens<span className="italic font-light">/ai</span></div>
+      <div className="container-ed py-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="font-display text-base">NutriLens<span className="italic font-light">/ai</span></div>
         <div className="font-mono-label text-muted-foreground">© MMXXVI · An editorial AI</div>
       </div>
     </footer>
