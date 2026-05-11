@@ -14,7 +14,99 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          activity_level: string | null
+          age: number | null
+          allergies: string[] | null
+          conditions: string[] | null
+          created_at: string
+          diet: string | null
+          full_name: string | null
+          goal: string | null
+          height_cm: number | null
+          id: string
+          sex: string | null
+          updated_at: string
+          weight_kg: number | null
+        }
+        Insert: {
+          activity_level?: string | null
+          age?: number | null
+          allergies?: string[] | null
+          conditions?: string[] | null
+          created_at?: string
+          diet?: string | null
+          full_name?: string | null
+          goal?: string | null
+          height_cm?: number | null
+          id: string
+          sex?: string | null
+          updated_at?: string
+          weight_kg?: number | null
+        }
+        Update: {
+          activity_level?: string | null
+          age?: number | null
+          allergies?: string[] | null
+          conditions?: string[] | null
+          created_at?: string
+          diet?: string | null
+          full_name?: string | null
+          goal?: string | null
+          height_cm?: number | null
+          id?: string
+          sex?: string | null
+          updated_at?: string
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
+      scans: {
+        Row: {
+          brand: string | null
+          created_at: string
+          general_analysis: Json | null
+          id: string
+          image_paths: string[]
+          parsed_ingredients: Json | null
+          parsed_nutrition: Json | null
+          personalized: Json | null
+          product_name: string | null
+          rating_stars: number | null
+          rating_tier: string | null
+          user_id: string
+        }
+        Insert: {
+          brand?: string | null
+          created_at?: string
+          general_analysis?: Json | null
+          id?: string
+          image_paths?: string[]
+          parsed_ingredients?: Json | null
+          parsed_nutrition?: Json | null
+          personalized?: Json | null
+          product_name?: string | null
+          rating_stars?: number | null
+          rating_tier?: string | null
+          user_id: string
+        }
+        Update: {
+          brand?: string | null
+          created_at?: string
+          general_analysis?: Json | null
+          id?: string
+          image_paths?: string[]
+          parsed_ingredients?: Json | null
+          parsed_nutrition?: Json | null
+          personalized?: Json | null
+          product_name?: string | null
+          rating_stars?: number | null
+          rating_tier?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
