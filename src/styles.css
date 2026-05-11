@@ -106,29 +106,29 @@
     box-shadow: none !important;
   }
 
-  /* Editorial monochrome cursor — sharp black crosshair on white */
+  /* Classic arrow cursor — black fill, white outline (monochrome theme) */
   html, body {
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='11' y='2' width='2' height='20' fill='black'/><rect x='2' y='11' width='20' height='2' fill='black'/><rect x='10' y='10' width='4' height='4' fill='white' stroke='black' stroke-width='1'/></svg>") 12 12, crosshair;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M4 2 L4 24 L10 19 L13.5 27 L17 25.5 L13.5 17.5 L21 17.5 Z' fill='black' stroke='white' stroke-width='1.5' stroke-linejoin='round'/></svg>") 4 2, default;
   }
 
-  /* Pointer cursor — solid black square for clickable elements */
+  /* Pointer — hand-style arrow with white outline on black */
   a, button, [role="button"], label, summary, select,
   input[type="submit"], input[type="button"], input[type="reset"], input[type="checkbox"], input[type="radio"] {
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><rect x='2' y='2' width='12' height='12' fill='black' stroke='white' stroke-width='1.5'/></svg>") 4 4, pointer;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M12 2 L12 14 L9 14 L9 11 L6 11 L6 20 Q6 26 12 28 L20 28 Q26 28 26 22 L26 13 L23 13 L23 11 L20 11 L20 13 L17 13 L17 9 L14 9 L14 2 Z' fill='black' stroke='white' stroke-width='1.5' stroke-linejoin='round'/></svg>") 12 4, pointer;
   }
 
-  /* Text cursor — thick black I-beam for inputs and editable text */
+  /* Text I-beam */
   input[type="text"], input[type="email"], input[type="password"], input[type="search"],
   input[type="number"], input[type="tel"], input[type="url"], textarea, [contenteditable="true"] {
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'><rect x='7' y='2' width='2' height='20' fill='black'/><rect x='3' y='1' width='10' height='2' fill='black'/><rect x='3' y='21' width='10' height='2' fill='black'/></svg>") 8 12, text;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'><path d='M5 2 L11 2 M5 22 L11 22 M8 2 L8 22' stroke='black' stroke-width='2' fill='none'/><path d='M5 2 L11 2 M5 22 L11 22 M8 2 L8 22' stroke='white' stroke-width='0.75' fill='none'/></svg>") 8 12, text;
   }
 
-  /* On inverted (black) surfaces, swap to a white cursor */
+  /* On inverted (black) surfaces — invert the arrow */
   .bg-foreground, .bg-foreground * {
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='11' y='2' width='2' height='20' fill='white'/><rect x='2' y='11' width='20' height='2' fill='white'/><rect x='10' y='10' width='4' height='4' fill='black' stroke='white' stroke-width='1'/></svg>") 12 12, crosshair;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M4 2 L4 24 L10 19 L13.5 27 L17 25.5 L13.5 17.5 L21 17.5 Z' fill='white' stroke='black' stroke-width='1.5' stroke-linejoin='round'/></svg>") 4 2, default;
   }
   .bg-foreground a, .bg-foreground button, .bg-foreground [role="button"] {
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><rect x='2' y='2' width='12' height='12' fill='white' stroke='black' stroke-width='1.5'/></svg>") 4 4, pointer;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M12 2 L12 14 L9 14 L9 11 L6 11 L6 20 Q6 26 12 28 L20 28 Q26 28 26 22 L26 13 L23 13 L23 11 L20 11 L20 13 L17 13 L17 9 L14 9 L14 2 Z' fill='white' stroke='black' stroke-width='1.5' stroke-linejoin='round'/></svg>") 12 4, pointer;
   }
 }
 
