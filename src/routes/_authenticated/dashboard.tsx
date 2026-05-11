@@ -1,75 +1,77 @@
-import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus, ScanLine, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
-import { ScanCard, type ScanRow } from "@/components/scan-card";
+import { ScanCard } from "@/components/scan-card";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
 function Dashboard() {
-  const { user } = useAuth();
-  const [scans, setScans] = useState<ScanRow[] | null>(null);
-  const [name, setName] = useState<string>("");
+  const { data: scans = [], isLoading } = useQuery({
+    queryKey: ["scans", "recent"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("scans")
+        .select("id,product_name,brand,rating_stars,rating_tier,created_at,general_analysis")
+        .order("created_at", { ascending: false })
+        .limit(8);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
-  useEffect(() => {
-    if (!user) return;
-    supabase.from("scans").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(6)
-      .then(({ data }) => setScans((data ?? []) as ScanRow[]));
-    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle().then(({ data }) => {
-      if (data?.full_name) setName(data.full_name.split(" ")[0]);
-    });
-  }, [user]);
+  const total = scans.length;
+  const avg = total ? (scans.reduce((s, x) => s + Number(x.rating_stars ?? 0), 0) / total) : 0;
+  const cleanCount = scans.filter((s) => Number(s.rating_stars ?? 0) >= 4).length;
 
   return (
-    <div className="pb-24">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="text-sm text-muted-foreground">Welcome back{name ? `, ${name}` : ""}</div>
-          <h1 className="font-display text-3xl font-semibold md:text-4xl">Your nutrition radar</h1>
-        </div>
-        <Link to="/scan/new">
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-            <Plus className="mr-2 h-4 w-4" /> New scan
-          </Button>
-        </Link>
+    <div className="container-ed py-10 md:py-16">
+      <header className="mb-12 md:mb-16">
+        <div className="font-mono-label mb-4">№ Overview · Vol. I</div>
+        <h1 className="font-display text-5xl md:text-7xl italic leading-none">Today's<br />ledger.</h1>
       </header>
 
-      <div className="mb-8 grid gap-4 md:grid-cols-3">
-        <Stat icon={ScanLine} label="Total scans" value={scans?.length ?? 0} />
-        <Stat icon={Sparkles} label="Avg rating" value={scans && scans.length ? `${(scans.reduce((a, s) => a + (Number(s.rating_stars) || 0), 0) / scans.length).toFixed(1)} ★` : "—"} />
-        <Stat icon={ScanLine} label="Last scan" value={scans?.[0] ? new Date(scans[0].created_at).toLocaleDateString() : "—"} />
-      </div>
+      <hr className="rule-thick mb-12" />
 
-      <h2 className="mb-4 font-display text-xl">Recent scans</h2>
-      {scans === null && <div className="text-muted-foreground">Loading…</div>}
-      {scans && scans.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-border bg-surface/40 p-12 text-center">
-          <ScanLine className="mx-auto h-10 w-10 text-primary/60" />
-          <div className="mt-4 font-display text-lg">No scans yet</div>
-          <p className="mt-1 text-sm text-muted-foreground">Scan your first food label to see how it stacks up.</p>
-          <Link to="/scan/new"><Button className="mt-5 bg-primary text-primary-foreground hover:bg-primary/90"><Plus className="mr-2 h-4 w-4" />Scan a label</Button></Link>
+      <section className="grid md:grid-cols-3 border-2 border-foreground mb-16">
+        <Stat label="Scans collected" value={String(total)} />
+        <Stat label="Average stars" value={avg.toFixed(1)} bordered />
+        <Stat label="Verdicts ≥ 4★" value={String(cleanCount)} />
+      </section>
+
+      <div className="flex items-end justify-between mb-8 gap-4">
+        <h2 className="font-display text-3xl md:text-4xl italic">Recent verdicts.</h2>
+        <Link to="/history" className="font-mono-label underline-link">View archive →</Link>
+      </div>
+      <hr className="border-t-2 border-foreground mb-8" />
+
+      {isLoading ? (
+        <p className="font-mono-label text-muted-foreground">Loading…</p>
+      ) : scans.length === 0 ? (
+        <div className="border-2 border-foreground p-10 text-center">
+          <div className="font-display text-3xl italic mb-4">No verdicts yet.</div>
+          <p className="text-muted-foreground mb-6">Begin by scanning your first label.</p>
+          <Link to="/scan/new" className="inline-flex bg-foreground text-background px-8 py-4 font-mono-label border-2 border-foreground invert-hover">
+            Scan your first label →
+          </Link>
         </div>
-      )}
-      {scans && scans.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {scans.map((s) => <ScanCard key={s.id} scan={s} />)}
+      ) : (
+        <div className="grid md:grid-cols-2 gap-px bg-foreground border-2 border-foreground">
+          {scans.map((s) => <ScanCard key={s.id} scan={s as any} />)}
         </div>
       )}
     </div>
   );
 }
 
-function Stat({ icon: Icon, label, value }: { icon: typeof ScanLine; label: string; value: React.ReactNode }) {
+function Stat({ label, value, bordered }: { label: string; value: string; bordered?: boolean }) {
   return (
-    <div className="rounded-2xl border border-border/60 bg-surface/40 p-5">
-      <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">
-        <Icon className="h-3.5 w-3.5" /> {label}
+    <div className={`bg-foreground text-background p-8 ${bordered ? "md:border-x-2 border-background/30" : ""} texture-vertical-light relative`}>
+      <div className="relative">
+        <div className="font-mono-label text-background/60 mb-4">{label}</div>
+        <div className="font-display text-6xl md:text-7xl leading-none">{value}</div>
       </div>
-      <div className="mt-2 font-display text-2xl">{value}</div>
     </div>
   );
 }
